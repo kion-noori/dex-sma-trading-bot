@@ -1,0 +1,2 @@
+# Runtime uses the Python 3.11+ standard library only (urllib, csv, json, unittest).
+# No third-party packages are required to run tests or the paper engine skeleton.

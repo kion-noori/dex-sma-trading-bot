@@ -1,0 +1,12 @@
+# Example operator settings. Copy and edit locally.
+# Never put a bot token, private key, or seed phrase in this file.
+
+trading_mode: Paper
+kill_switch: OFF
+telegram_alerts_enabled: TRUE
+telegram_chat_id: ""
+default_max_slippage_pct: 0.5
+solana_gas_reserve: "0.02"
+ethereum_gas_reserve: "0.005"
+l2_gas_reserve: "0.0005"
+eth_max_gas_usd: 5

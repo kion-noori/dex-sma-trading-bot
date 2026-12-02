@@ -1,0 +1,35 @@
+# Runtime and secrets — never commit these
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+wallets*.json
+!wallets.example.json
+
+# Bot runtime
+state/
+logs/
+*.pid
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+*.swp
+
+# Archives
+*.tar.gz
+*.zip

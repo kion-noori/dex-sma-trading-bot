@@ -1,0 +1,10 @@
+trading_mode,Paper
+kill_switch,OFF
+telegram_alerts_enabled,TRUE
+telegram_chat_id,12345
+telegram_bot_token,SHOULD_NEVER_BE_LOADED
+default_max_slippage_pct,0.5
+solana_gas_reserve,0.02
+ethereum_gas_reserve,0.005
+l2_gas_reserve,0.0005
+eth_max_gas_usd,5
