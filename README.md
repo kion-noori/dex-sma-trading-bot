@@ -1,4 +1,4 @@
-# DEX MA Trading Bot
+# DEX SMA Trading Bot
 
 A deterministic, sheet-driven paper-trading program for spot longs on DEX pairs. Configuration lives in a spreadsheet the process reloads on its own. Market prices and aggregator quotes are read from public APIs. No model chooses trades.
 
@@ -11,7 +11,7 @@ Paper mode is the default. The engine never loads a wallet key and never builds,
 - **Sheet-driven config** — strategies and settings reload automatically; enable, pause, or edit a row without restarting the process
 - **Multi-chain** — Solana, Base, Ethereum, Arbitrum, and Robinhood Chain in the chain registry
 - **Paper mode** — simulated fills from live read-only quotes (Jupiter on Solana, KyberSwap on EVM)
-- **Telegram controls** — status, pause/resume, kill switch, and manual take-profit commands (token supplied only via environment)
+- **Telegram controls** — live commands in one private group (status, pause, kill switch, manual take profit); alerts tagged `[PAPER]` (token supplied only via environment)
 - **Supervisor** — keeps the process up and restarts it if the heartbeat file goes stale
 - **Auto-bridge (planned)** — when a fill would need funds on another chain, pick the cheaper of supported bridge routes (for example Relay or Across)
 - **Structured logs** — every paper fill (or skip) is appended to a trade CSV; alerts go to a log and, optionally, Telegram
@@ -121,20 +121,40 @@ The loader accepts a strategies table with **generic column names** (a Google Sh
 
 A token or private key in the sheet is ignored. Copy `examples/settings.example.yaml` and `examples/strategies.example.csv` to get started without a sheet.
 
-## Telegram commands
+## Telegram
 
-Both operators in the control group can run every command.
+The paper bot long-polls the Telegram Bot API. Commands are accepted only from one configured group chat, from any member of that group. The `/command@BotUsername` form is also accepted (Telegram adds the mention when more than one bot is in the group).
+
+The bot token is supplied only via the `TELEGRAM_BOT_TOKEN` environment variable, never from the config sheet, and is never logged.
+
+### Commands
+
+Anyone in the configured group can run every command.
 
 | Command | Effect |
 |---|---|
-| `/status` | Snapshot: mode, kill switch, per-row state, last price |
-| `/pause [name]` | Pause one strategy, or all rows if no name is given |
-| `/resume [name]` | Resume a paused strategy (or all) |
-| `/kill` | Turn the kill switch on (block new entries) |
-| `/unkill` | Turn the kill switch off |
-| `/tp <name> <percent>` | Request a manual take profit of 1–100% of the open position |
+| `/status` | Paper mode, pause and kill overrides, and each strategy row |
+| `/pause` | Block new paper entries; does not close open positions |
+| `/resume` | Clear the pause override |
+| `/kill` | Bot-side kill switch: block new entries, do not close positions |
+| `/unkill` | Clear the bot-side kill switch (the sheet `kill_switch` still applies if it is ON) |
+| `/tp NAME PCT` | Manual take profit of `PCT`% of the remaining position (`100` closes it). Example: `/tp EXAMPLE 50`. A manual `/tp` counts as a take profit. |
+| `/help` | List these commands |
 
-Command parsing is implemented here. How a manual `/tp` interacts with the rest of a row's lifecycle is part of the private strategy and is not in this tree.
+Command parsing and this help text are in this tree. How a manual `/tp` interacts with the rest of a row's lifecycle is part of the private strategy and is not included.
+
+### Alerts
+
+Alerts are prefixed with `[PAPER]` and are sent for entries, exits, take profits, skipped entries, chart failures, and validation problems. Examples with fake values:
+
+```
+[PAPER] PAPER BUY EXAMPLE row 3 attempt 1/3: $100 at $1.2500 (chart $1.2490, slip 0.08%, Jupiter)
+[PAPER] PAPER TP1 EXAMPLE row 3: sold 40 at $1.5000 for $60.00 (P&L +$10.00).
+[PAPER] PAPER EXIT EXAMPLE row 3: sold 40 at $1.1000 for $44.00 (P&L -$6.00).
+[PAPER] PAPER BUY EXAMPLE row 3: SKIPPED — quoted fill is 0.9% through the $1.2490 chart price, above the 0.5% slippage cap.
+[PAPER] Row 3 EXAMPLE: chart data unavailable (no live price). Open positions are left in place; new entries are skipped until the chart is back.
+[PAPER] Row 3 EXAMPLE has a validation problem and will not enter: pair address does not match the chart URL.
+```
 
 ## Run
 
@@ -167,7 +187,7 @@ The following are proprietary and are stubbed or removed from this snapshot:
 
 1. **Feeds** — reliable live price and indicator readings against public APIs
 2. **Paper trading** — sheet config, supervisor, simulated fills from real quotes (this snapshot)
-3. **Telegram** — live operator commands in a private group
+3. **Telegram** — live operator commands and `[PAPER]` alerts in a private group (this snapshot documents the command surface)
 4. **Auto-bridge** — move USDC (or equivalent) to the venue chain when a paper or live fill needs it, choosing the cheaper supported route
 5. **Live mode** — dedicated bot wallets, still spot longs only, behind an explicit settings switch
 

@@ -24,7 +24,7 @@ class KyberSwapAdapter:
             f"{self.endpoint}?tokenIn={token_in}&tokenOut={token_out}"
             f"&amountIn={int(amount_in_units)}"
         )
-        data = self.client.get_json(url, headers={"x-client-id": "dex-ma-trading-bot"})
+        data = self.client.get_json(url, headers={"x-client-id": "dex-sma-trading-bot"})
         if data.get("code") != 0:
             raise RuntimeError(f"KyberSwap quote failed: {str(data)[:200]}")
         summary = data["data"]["routeSummary"]

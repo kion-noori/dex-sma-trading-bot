@@ -1,5 +1,5 @@
 [project]
-name = "dex-ma-trading-bot"
+name = "dex-sma-trading-bot"
 version = "0.1.0"
 description = "Sheet-driven multi-chain paper trading bot. Public snapshot: architecture and adapters only; trading logic omitted."
 readme = "README.md"

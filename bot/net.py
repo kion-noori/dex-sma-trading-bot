@@ -6,7 +6,7 @@ import time
 import urllib.error
 import urllib.request
 
-UA = "dex-ma-trading-bot/0.1"
+UA = "dex-sma-trading-bot/0.1"
 
 
 def get_json(url: str, headers: dict | None = None, timeout: int = 20, retries: int = 2):
